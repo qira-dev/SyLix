@@ -4,14 +4,14 @@ version = 4
 
 [[package]]
 name = "sylix-asm"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-hal",
 ]
 
 [[package]]
 name = "sylix-cli"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-dbt",
@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-dbt"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-flight",
@@ -39,11 +39,11 @@ dependencies = [
 
 [[package]]
 name = "sylix-flight"
-version = "0.1.0"
+version = "1.1.0"
 
 [[package]]
 name = "sylix-gpu-vk"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-flight",
  "sylix-hal",
@@ -51,11 +51,11 @@ dependencies = [
 
 [[package]]
 name = "sylix-hal"
-version = "0.1.0"
+version = "1.1.0"
 
 [[package]]
 name = "sylix-loader"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-flight",
@@ -65,7 +65,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-os-android"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-dbt",
@@ -80,7 +80,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-os-darwin"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-dbt",
@@ -95,7 +95,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-os-linux"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-dbt",
@@ -110,7 +110,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-os-windows"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-dbt",
@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-vhw"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-flight",
  "sylix-hal",
@@ -133,7 +133,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-vm"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-asm",
  "sylix-flight",
@@ -142,7 +142,7 @@ dependencies = [
 
 [[package]]
 name = "sylix-vnet"
-version = "0.1.0"
+version = "1.1.0"
 dependencies = [
  "sylix-flight",
  "sylix-hal",
