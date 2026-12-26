@@ -70,7 +70,7 @@
 ---
 
 ## Phase 4 — Darwin Personality (`macOS` + unsigned `iOS`) (`sylix-os-darwin`)
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally & pushed to 3-OS CI on `2026-12-26`)
 - **Specs Covered:** `S10`, `S23`, `S25` (Darwin TLS), `S31` (Darwin `errno`)
 - **Deliverables:**
   - `Mach IPC` server core, `Darwin` syscall bridge, `errno` translation table (e.g., `EAGAIN = 35`).
@@ -85,6 +85,7 @@
 ---
 
 ## Phase 5 — Windows & Android Personalities (`sylix-os-windows`, `sylix-os-android`)
+- **Status:** `READY TO START`
 - **Specs Covered:** `S08` (`16 KB` `.so`), `S15` (`Compat32`), `S22`, `S28` (Windows share/mandatory), `S31` (`NTSTATUS`)
 - **Deliverables:**
   - `sylix-os-windows`: `PE`/`COFF` loader, `Win32`/`NT` syscall bridge, `NTSTATUS` mapping, `Compat32` struct marshaling, Native `WaitForAll` sync engine (`/dev/ntsync` fast-path on Linux `6.14+` + exact in-process arbiter fallback).

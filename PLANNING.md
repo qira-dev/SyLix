@@ -1,7 +1,7 @@
 # SyLix — Planning, Anti-Drift Protocol & S01–S32 Traceability Matrix
 
 - **Workspace:** `/home/km-abdullah/Work_Project/SyLix/`
-- **Current Phase:** `PHASE 4 — READY TO START` (`Phase 0`, `1`, `2`, `3` completed & verified)
+- **Current Phase:** `PHASE 5 — READY TO START` (`Phase 0`, `1`, `2`, `3`, `4` completed & verified)
 - **Purpose:** Guarantees **zero drift and zero contradiction** across context compression, long sessions, or handoffs to any other AI agent.
 
 ---
@@ -30,8 +30,8 @@ Before editing or creating ANY file inside `/home/km-abdullah/Work_Project/SyLix
 | `1` | Silicon Core (`hal`, `asm`, `flight`) | `COMPLETED` | `YES` |
 | `2` | Loader, CoW VFS & First Real Guest | `COMPLETED` | `YES` |
 | `3` | Tiered Compute & Cross-ISA DBT | `COMPLETED` | `YES` |
-| `4` | Darwin Personality (`macOS` + unsigned `iOS`) | `READY TO START` | `NO` |
-| `5` | Windows & Android Personalities | `LOCKED` | `NO` |
+| `4` | Darwin Personality (`macOS` + unsigned `iOS`) | `COMPLETED` | `YES` |
+| `5` | Windows & Android Personalities | `READY TO START` | `NO` |
 | `6` | Headless GPU, Network, HID & Audio | `LOCKED` | `NO` |
 | `7` | 3-Host × 5-Target Parallel Stress Audit | `LOCKED` | `NO` |
 
@@ -63,7 +63,7 @@ cargo tree --workspace --duplicates
 | `S07` | `SMC` Write-Protect & `icache` Flush | `sylix-dbt`, `sylix-hal` | `3` | `smc_live_block_invalidation` | `VERIFIED` |
 | `S08` | Dual `4 KB`/`16 KB` Page Granularity | `sylix-vhw`, `sylix-loader` | `2/5` | `page_shadow_bitmask_4k_on_16k` | `PENDING` |
 | `S09` | Shadow Stack & Unwind Bridge | `sylix-asm`, `sylix-dbt` | `1/3` | `unwind_exception_across_dbt` | `VERIFIED` |
-| `S10` | `arm64e` `PAC` & `objc_msgSend` Stub | `sylix-loader`, `sylix-asm` | `4` | `pac_tagged_ptr_call_return` | `PENDING` |
+| `S10` | `arm64e` `PAC` & `objc_msgSend` Stub | `sylix-loader`, `sylix-asm`, `sylix-os-darwin` | `4` | `pac_tagged_ptr_call_return` | `VERIFIED` |
 | `S11` | Virtual HID & Accessibility Tree | `sylix-vhw`, `sylix-cli` | `6` | `hid_click_and_a11y_tree_dump` | `PENDING` |
 | `S12` | Virtual Clock, Audio Sink & Codec | `sylix-vhw` | `2/6` | `clock_determinism_and_null_audio` | `PENDING` |
 | `S13` | Dual-Mapped `W^X` (Zero `RWX`) | `sylix-hal`, `sylix-asm` | `1` | `wx_dual_map_no_rwx_in_proc_maps` | `VERIFIED` |
@@ -76,9 +76,9 @@ cargo tree --workspace --duplicates
 | `S20` | Unaligned Memory Trap Recovery | `sylix-dbt` | `3` | `unaligned_load_store_no_sigbus` | `VERIFIED` |
 | `S21` | Cold/Hot JIT & Deopt Checkpoints | `sylix-dbt` | `3` | `deopt_exact_ip_on_midblock_fault` | `VERIFIED` |
 | `S22` | Windows `WaitForAll` / `NTSYNC` | `sylix-os-windows` | `5` | `wait_for_all_ntsync_and_fallback` | `PENDING` |
-| `S23` | `va_list` Thunks & `.app` Bundle | `sylix-asm`, `sylix-os-darwin` | `4` | `va_list_cross_abi_and_bundle_id` | `PENDING` |
+| `S23` | `va_list` Thunks & `.app` Bundle | `sylix-asm`, `sylix-os-darwin` | `4` | `va_list_cross_abi_and_bundle_id` | `VERIFIED` |
 | `S24` | `NFC↔NFD` & Reserved Names VFS | `sylix-vhw` | `2` | `vfs_bengali_nfd_nfc_and_con_nul` | `VERIFIED` |
-| `S25` | Static + Dynamic `TLSDESC` Relocs | `sylix-loader`, `sylix-asm` | `2/4` | `tlsdesc_dynamic_reloc_resolution` | `PENDING` |
+| `S25` | Static + Dynamic `TLSDESC` Relocs | `sylix-loader`, `sylix-asm`, `sylix-os-darwin` | `2/4` | `tlsdesc_dynamic_reloc_resolution` | `VERIFIED` |
 | `S26` | Process Tree & `llvmpipe` Fallback | `sylix-cli`, `sylix-gpu-vk` | `2/6` | `child_inherits_sandbox_and_llvmpipe` | `PENDING` |
 | `S27` | `mprotect` Primary over `userfaultfd` | `sylix-hal` | `1` | `trap_works_without_userfaultfd` | `VERIFIED` |
 | `S28` | Per-Personality File Lock Table | `sylix-vhw` | `2/5` | `locks_fcntl_ofd_flock_win_matrix` | `PENDING` |
@@ -107,11 +107,11 @@ Any AI agent or developer MUST reject code that violates any rule below:
 ## 6. Session Handoff Snapshot (Update at End of Every Phase)
 ```text
 PROJECT: SyLix (/home/km-abdullah/Work_Project/SyLix/)
-ACTIVE_PHASE: 4 (READY TO START — Phases 0–3 completed)
-COMPLETED_PHASES: 0, 1, 2, 3
-VERIFIED_SPECS: 19/32 (S01–S03, S06, S07, S09, S13, S14, S16–S21, S24, S27, S29, S30, S32)
+ACTIVE_PHASE: 5 (READY TO START — Phases 0–4 completed)
+COMPLETED_PHASES: 0, 1, 2, 3, 4
+VERIFIED_SPECS: 22/32 (S01–S03, S06, S07, S09, S10, S13, S14, S16–S21, S23–S25, S27, S29, S30, S32)
 DECISION_MCP_AUDIT: 28 batches | 2,710 questions | YES=2,470 NO=51 UNCERTAIN=189 | model=d1.3-ultra | ledger_seq=40..71 | chain_ok=true | PUBLIC REPO + PolyForm Noncommercial 1.0.0 + COMMERCIAL/CONTRIBUTING/SECURITY/CoC + CI GREEN
 AUDIT_DIR: Audit/ (kept untracked locally)
-NEXT_EXACT_ACTION: Start Phase 4 (sylix-os-darwin Mach IPC, Darwin errno, SDK-configurable arm64e PAC, synthetic .app bundle metadata).
+NEXT_EXACT_ACTION: Start Phase 5 (sylix-os-windows WaitForAll/NTSYNC + Compat32 + sylix-os-android 16KB .so alignment & Binder IPC).
 BLOCKERS: none
 ```
