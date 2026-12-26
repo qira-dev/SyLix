@@ -56,7 +56,7 @@
 ---
 
 ## Phase 3 — Tiered Compute & Cross-ISA DBT (`sylix-vm`, `sylix-dbt`)
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally & pushed to 3-OS CI on `2026-12-26`)
 - **Specs Covered:** `S02`, `S03`, `S07`, `S09` (DBT shadow unwind), `S16`, `S17`, `S18`, `S20`, `S21`
 - **Deliverables:**
   - `sylix-vm`: Same-ISA runner over `KVM` (Linux), `WHPX` (Windows), `HVF` (macOS) with `EPT`/`NPT`/`Stage-2` & guard pages.
@@ -70,6 +70,7 @@
 ---
 
 ## Phase 4 — Darwin Personality (`macOS` + unsigned `iOS`) (`sylix-os-darwin`)
+- **Status:** `READY TO START`
 - **Specs Covered:** `S10`, `S23`, `S25` (Darwin TLS), `S31` (Darwin `errno`)
 - **Deliverables:**
   - `Mach IPC` server core, `Darwin` syscall bridge, `errno` translation table (e.g., `EAGAIN = 35`).
