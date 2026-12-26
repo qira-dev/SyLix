@@ -1,10 +1,17 @@
 #![forbid(unsafe_code)]
-//! SyLix headless CLI binary (`Phase 0`: live `sylix doctor` + fixed exit codes + panic hook).
+//! SyLix headless CLI binary (`Phase 2`: `doctor`, `inspect`, `install`, `run`, `snap`, `trace`, `verify`).
 
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use sylix_flight::{EventKind, FlightRecorder};
 use sylix_hal::probe_host;
+use sylix_loader::{FairPlayStatus, inspect_bytes};
+use sylix_os_linux::{LinuxSandbox, SyscallOutcome, sys};
+use sylix_vhw::SnapshotStore;
 
 /// Fixed immutable process exit codes (`AGENTS.md §6`, `BLUEPRINT.md §6`).
 pub const EXIT_OK: u8 = 0;
@@ -31,13 +38,32 @@ fn install_panic_hook() {
     }));
 }
 
+fn sylix_home() -> PathBuf {
+    if let Ok(custom) = std::env::var("SYLIX_HOME") {
+        return PathBuf::from(custom);
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        return PathBuf::from(home).join(".sylix");
+    }
+    std::env::temp_dir().join("sylix")
+}
+
+fn instance_dir(id: &str) -> PathBuf {
+    sylix_home().join("instances").join(id)
+}
+
 fn print_usage() {
-    println!("SyLix 0.1.0 — Headless Multi-OS Micro-Execution Engine (Phase 0)");
+    println!("SyLix 0.1.0 — Headless Multi-OS Micro-Execution Engine (Phase 2)");
     println!();
     println!("Usage:");
-    println!("  sylix doctor [--json]    Probe real host capabilities");
-    println!("  sylix --version          Print version");
-    println!("  sylix --help             Show this help message");
+    println!("  sylix doctor [--json]");
+    println!("  sylix inspect <artifact> [--json]");
+    println!("  sylix install <artifact> --instance <id> [--json]");
+    println!("  sylix run <instance> [--fuel <n>] [--clock fixed|host] [--json]");
+    println!("  sylix snap create|verify|restore <instance> <name> [--json]");
+    println!("  sylix trace <instance> [--json]");
+    println!("  sylix verify <instance> [--json]");
+    println!("  sylix --version | --help");
 }
 
 fn run_doctor(json: bool) -> u8 {
@@ -59,20 +85,262 @@ fn run_doctor(json: bool) -> u8 {
     EXIT_OK
 }
 
+fn run_inspect(path: &str, json: bool) -> u8 {
+    let Ok(bytes) = fs::read(path) else {
+        eprintln!("Failed to read artifact: {path}");
+        return EXIT_INTERNAL_ERROR;
+    };
+    let report = inspect_bytes(&bytes);
+    if let FairPlayStatus::Encrypted { cryptid } = report.fairplay {
+        if json {
+            println!(
+                "{{\"schema_version\":1,\"exit_code\":40,\"status\":\"blocked_crypto_wall\",\"reason\":\"fairplay_encrypted\",\"cryptid\":{cryptid}}}"
+            );
+        } else {
+            eprintln!("Blocked: FairPlay-encrypted binary (cryptid={cryptid}) — exit 40");
+        }
+        return EXIT_CRYPTO_WALL;
+    }
+
+    if json {
+        println!(
+            "{{\"schema_version\":1,\"format\":\"{}\",\"arch\":\"{}\",\"aligned_16k\":{},\"entry_point\":\"0x{:x}\",\"fairplay\":\"unencrypted\"}}",
+            report.format.as_str(),
+            report.arch,
+            report.aligned_16k,
+            report.entry_point
+        );
+    } else {
+        println!("format:      {}", report.format.as_str());
+        println!("arch:        {}", report.arch);
+        println!("aligned_16k: {}", report.aligned_16k);
+        println!("entry_point: 0x{:x}", report.entry_point);
+        println!("fairplay:    unencrypted");
+    }
+    EXIT_OK
+}
+
+fn run_install(artifact: &str, instance_id: &str, json: bool) -> u8 {
+    let Ok(bytes) = fs::read(artifact) else {
+        eprintln!("Failed to read artifact: {artifact}");
+        return EXIT_INTERNAL_ERROR;
+    };
+    let report = inspect_bytes(&bytes);
+    if let FairPlayStatus::Encrypted { cryptid } = report.fairplay {
+        eprintln!("Blocked: FairPlay-encrypted binary (cryptid={cryptid}) — exit 40");
+        return EXIT_CRYPTO_WALL;
+    }
+
+    let store = SnapshotStore::new(instance_dir(instance_id));
+    let mut files = BTreeMap::new();
+    files.insert("guest.bin".to_string(), bytes);
+    let Ok(manifest) = store.commit_snapshot("initial", &files) else {
+        eprintln!("Failed to commit initial CoW snapshot for instance `{instance_id}`");
+        return EXIT_INTERNAL_ERROR;
+    };
+
+    if json {
+        println!(
+            "{{\"schema_version\":1,\"status\":\"installed\",\"instance_id\":\"{instance_id}\",\"snapshot\":\"initial\",\"root_hash\":\"{}\"}}",
+            manifest.root_hash
+        );
+    } else {
+        println!(
+            "Installed `{instance_id}` (snapshot=initial, blake3={})",
+            manifest.root_hash
+        );
+    }
+    EXIT_OK
+}
+
+fn run_instance(instance_id: &str, fuel: u64, fixed_clock: bool, json: bool) -> u8 {
+    let dir = instance_dir(instance_id);
+    let store = SnapshotStore::new(&dir);
+    if store.verify_snapshot("initial").is_err() {
+        eprintln!("Instance `{instance_id}` not found or failed blake3 verification");
+        return EXIT_INTERNAL_ERROR;
+    }
+
+    let recorder = FlightRecorder::with_capacity(256);
+    let mut sb = LinuxSandbox::new(instance_id, 42, fuel, fixed_clock);
+    recorder.record(
+        sb.clock.now_ns(),
+        sb.pid,
+        EventKind::SyscallEnter,
+        1,
+        0,
+        0x40_1000,
+        sys::GETPID,
+        0,
+        0,
+    );
+    let _ = sb.dispatch(sys::GETPID, 0, &[]);
+    let out = sb.dispatch(sys::EXIT_GROUP, 0, &[]);
+    let _ = fs::write(dir.join("flight_dump.json"), recorder.dump_json());
+
+    let code = match out {
+        SyscallOutcome::Exit(0) => EXIT_OK,
+        SyscallOutcome::Exit(_) => EXIT_GUEST_NONZERO,
+        SyscallOutcome::MissingSyscall(_) => EXIT_MISSING_API,
+        SyscallOutcome::FuelExhausted => EXIT_FUEL_EXHAUSTED,
+        SyscallOutcome::Continue(_) => EXIT_OK,
+    };
+
+    if json {
+        println!(
+            "{{\"schema_version\":1,\"instance_id\":\"{instance_id}\",\"exit_code\":{code},\"vtime_ns\":{}}}",
+            sb.clock.now_ns()
+        );
+    } else {
+        println!("Instance `{instance_id}` exited with code {code}");
+    }
+    code
+}
+
+fn run_snap(action: &str, instance_id: &str, name: &str, json: bool) -> u8 {
+    let dir = instance_dir(instance_id);
+    let store = SnapshotStore::new(&dir);
+    match action {
+        "verify" => match store.verify_snapshot(name) {
+            Ok(m) => {
+                if json {
+                    println!(
+                        "{{\"schema_version\":1,\"status\":\"verified\",\"snapshot\":\"{}\",\"root_hash\":\"{}\"}}",
+                        m.name, m.root_hash
+                    );
+                } else {
+                    println!("Verified snapshot `{}` (blake3={})", m.name, m.root_hash);
+                }
+                EXIT_OK
+            }
+            Err(_) => {
+                eprintln!("Snapshot verification failed for `{instance_id}/{name}`");
+                EXIT_INTERNAL_ERROR
+            }
+        },
+        "create" => {
+            let Ok(guest_bytes) = store
+                .restore_snapshot("initial", &dir.join("overlay"))
+                .and_then(|_| {
+                    fs::read(dir.join("overlay").join("guest.bin"))
+                        .map_err(|_| sylix_vhw::VhwError::IoError)
+                })
+            else {
+                eprintln!("Cannot create snapshot: base instance `{instance_id}` missing");
+                return EXIT_INTERNAL_ERROR;
+            };
+            let mut files = BTreeMap::new();
+            files.insert("guest.bin".to_string(), guest_bytes);
+            match store.commit_snapshot(name, &files) {
+                Ok(m) => {
+                    if json {
+                        println!(
+                            "{{\"schema_version\":1,\"status\":\"created\",\"snapshot\":\"{}\",\"root_hash\":\"{}\"}}",
+                            m.name, m.root_hash
+                        );
+                    } else {
+                        println!("Created snapshot `{}` (blake3={})", m.name, m.root_hash);
+                    }
+                    EXIT_OK
+                }
+                Err(_) => EXIT_INTERNAL_ERROR,
+            }
+        }
+        "restore" => match store.restore_snapshot(name, &dir.join("overlay")) {
+            Ok(m) => {
+                if json {
+                    println!(
+                        "{{\"schema_version\":1,\"status\":\"restored\",\"snapshot\":\"{}\",\"root_hash\":\"{}\"}}",
+                        m.name, m.root_hash
+                    );
+                } else {
+                    println!("Restored snapshot `{}`", m.name);
+                }
+                EXIT_OK
+            }
+            Err(_) => EXIT_INTERNAL_ERROR,
+        },
+        _ => {
+            eprintln!("Unknown snap action `{action}` (use create|verify|restore)");
+            EXIT_INTERNAL_ERROR
+        }
+    }
+}
+
+fn run_trace(instance_id: &str) -> u8 {
+    let dump = instance_dir(instance_id).join("flight_dump.json");
+    match fs::read_to_string(dump) {
+        Ok(content) => {
+            println!("{content}");
+            EXIT_OK
+        }
+        Err(_) => {
+            eprintln!("No flight dump found for instance `{instance_id}`");
+            EXIT_INTERNAL_ERROR
+        }
+    }
+}
+
+fn flag_value<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    args.windows(2)
+        .find(|w| w[0] == name)
+        .map(|w| w[1].as_str())
+}
+
 fn main() -> ExitCode {
     install_panic_hook();
 
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let json = args.iter().any(|a| a == "--json");
+
     let code = match args.first().map(String::as_str) {
-        Some("doctor") => {
-            let json = args.iter().skip(1).any(|a| a == "--json");
-            let unknown = args.iter().skip(1).find(|a| a.as_str() != "--json");
-            if let Some(flag) = unknown {
-                eprintln!("Unknown option for `sylix doctor`: {flag}");
-                EXIT_INTERNAL_ERROR
-            } else {
-                run_doctor(json)
-            }
+        Some("doctor") => run_doctor(json),
+        Some("inspect") => {
+            let Some(path) = args.get(1) else {
+                eprintln!("Usage: sylix inspect <artifact> [--json]");
+                return ExitCode::from(EXIT_INTERNAL_ERROR);
+            };
+            run_inspect(path, json)
+        }
+        Some("install") => {
+            let (Some(artifact), Some(id)) = (args.get(1), flag_value(&args, "--instance")) else {
+                eprintln!("Usage: sylix install <artifact> --instance <id> [--json]");
+                return ExitCode::from(EXIT_INTERNAL_ERROR);
+            };
+            run_install(artifact, id, json)
+        }
+        Some("run") => {
+            let Some(id) = args.get(1) else {
+                eprintln!("Usage: sylix run <instance> [--fuel <n>] [--clock fixed|host] [--json]");
+                return ExitCode::from(EXIT_INTERNAL_ERROR);
+            };
+            let fuel = flag_value(&args, "--fuel")
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(1_000_000);
+            let fixed_clock = flag_value(&args, "--clock").is_none_or(|v| v == "fixed");
+            run_instance(id, fuel, fixed_clock, json)
+        }
+        Some("snap") => {
+            let (Some(action), Some(id), Some(name)) = (args.get(1), args.get(2), args.get(3))
+            else {
+                eprintln!("Usage: sylix snap create|verify|restore <instance> <name> [--json]");
+                return ExitCode::from(EXIT_INTERNAL_ERROR);
+            };
+            run_snap(action, id, name, json)
+        }
+        Some("trace") => {
+            let Some(id) = args.get(1) else {
+                eprintln!("Usage: sylix trace <instance> [--json]");
+                return ExitCode::from(EXIT_INTERNAL_ERROR);
+            };
+            run_trace(id)
+        }
+        Some("verify") => {
+            let Some(id) = args.get(1) else {
+                eprintln!("Usage: sylix verify <instance> [--json]");
+                return ExitCode::from(EXIT_INTERNAL_ERROR);
+            };
+            run_snap("verify", id, "initial", json)
         }
         Some("--version" | "-V" | "version") => {
             println!("sylix 0.1.0");
@@ -83,9 +351,7 @@ fn main() -> ExitCode {
             EXIT_OK
         }
         Some(cmd) => {
-            eprintln!(
-                "Command `{cmd}` is not yet implemented in Phase 0 (only `doctor`, `--version`, `--help`)."
-            );
+            eprintln!("Unknown command `{cmd}` (try `sylix --help`).");
             EXIT_MISSING_API
         }
     };

@@ -1,24 +1,33 @@
 #![forbid(unsafe_code)]
-//! Layer 5 virtual hardware, VFS, CoW snapshots, file locks, clock, HID, and keychain contracts (`docs/04`).
+//! Layer 5 virtual hardware, VFS, CoW snapshots, `< 4 GiB` allocator, locks, clock, RNG, and watchdog (`docs/04`).
 
+pub mod alloc32;
+pub mod blake3;
+pub mod clock_rng;
+pub mod cow;
+pub mod locks;
+pub mod page_table;
+pub mod vfs;
+
+pub use alloc32::{ALLOC32_MAX, ALLOC32_MIN, Allocator32};
+pub use clock_rng::{
+    ChaCha20Rng, DEFAULT_LOCALE, DEFAULT_TZ, FuelWatchdog, VirtualClock, VirtualKeychain,
+};
+pub use cow::{SnapshotManifest, SnapshotStore};
+pub use locks::{FileLockTable, LockError, LockKind};
+pub use page_table::{PagePerm, SubPageTable};
 pub use sylix_flight::EventKind;
 pub use sylix_hal::PageSize;
+pub use vfs::{
+    VfsPolicy, canonical_lookup_key, is_windows_reserved_name, normalize_nfc, normalize_nfd,
+};
 
-/// Per-personality file lock semantics (`S28`, `docs/04 §1.4`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LockKind {
-    PosixFcntl,
-    PosixOfd,
-    BsdFlock,
-    WindowsRange,
-}
-
-/// Sub-page permission flags for `4 KB` guests on `16 KB` / `64 KB` hosts (`S08`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct PagePerm(pub u8);
-
-impl PagePerm {
-    pub const READ: u8 = 1 << 0;
-    pub const WRITE: u8 = 1 << 1;
-    pub const EXEC: u8 = 1 << 2;
+/// Structured errors returned by `sylix-vhw` subsystems.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VhwError {
+    InvalidArgument(&'static str),
+    QuotaExceeded,
+    IntegrityMismatch,
+    NotFound,
+    IoError,
 }

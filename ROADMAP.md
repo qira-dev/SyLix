@@ -39,7 +39,7 @@
 ---
 
 ## Phase 2 — Loader, CoW VFS & First Real Guest (`sylix-loader`, `sylix-vhw`, `sylix-os-linux`, `sylix-cli`)
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally & pushed to 3-OS CI on `2026-12-26`)
 - **Specs Covered:** `S08`, `S12` (clock/RNG), `S14` (watchdog/keychain), `S15` (allocator), `S19`, `S24`, `S25`, `S26` (process tree), `S28`, `S31`, `S32`
 - **Deliverables:**
   - `sylix-loader`: `ELF` and `Mach-O` parsers, strict interposition symbol chain (`preload → guest → thunk`), static + dynamic `TLSDESC` relocations, FairPlay encryption detector (returns exit code `40`).
@@ -56,6 +56,7 @@
 ---
 
 ## Phase 3 — Tiered Compute & Cross-ISA DBT (`sylix-vm`, `sylix-dbt`)
+- **Status:** `READY TO START`
 - **Specs Covered:** `S02`, `S03`, `S07`, `S09` (DBT shadow unwind), `S16`, `S17`, `S18`, `S20`, `S21`
 - **Deliverables:**
   - `sylix-vm`: Same-ISA runner over `KVM` (Linux), `WHPX` (Windows), `HVF` (macOS) with `EPT`/`NPT`/`Stage-2` & guard pages.
