@@ -1,11 +1,20 @@
 #![deny(unsafe_op_in_unsafe_fn)]
-//! Layer 0 `PlatformHAL` contracts, fundamental types, and live host capability probing.
+//! Layer 0 `PlatformHAL` host abstraction, dual-mapped `W^X`, `sigaltstack`, reactor, and live host probe (`S01`, `S13`, `S27`, `S29`, `S30`).
 
 pub mod probe;
 
+#[cfg(target_os = "linux")]
+pub mod linux;
+#[cfg(not(target_os = "linux"))]
+pub mod stub;
+
+#[cfg(target_os = "linux")]
+pub use linux::LinuxHal;
 pub use probe::{
     HostCapabilities, HypervisorStatus, NtSyncStatus, UserfaultFdStatus, VulkanStatus, probe_host,
 };
+#[cfg(not(target_os = "linux"))]
+pub use stub::PortableHal;
 
 /// Virtual page granularity supported by SyLix (`S08`, `docs/01`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,9 +78,10 @@ pub enum HalError {
     OsError(i32),
 }
 
-/// Dual-mapped `W^X` arena contract (`S13`): never holds simultaneous write + execute.
+/// Dual-mapped `W^X` arena (`S13`): never holds simultaneous write + execute.
 #[derive(Debug)]
 pub struct WxPair {
+    backing_fd: i32,
     rw_ptr: *mut u8,
     rx_ptr: *const u8,
     len: usize,
@@ -79,6 +89,23 @@ pub struct WxPair {
 }
 
 impl WxPair {
+    #[cfg(target_os = "linux")]
+    pub(crate) fn from_raw(
+        backing_fd: i32,
+        rw_ptr: *mut u8,
+        rx_ptr: *const u8,
+        len: usize,
+        guest_page: PageSize,
+    ) -> Self {
+        Self {
+            backing_fd,
+            rw_ptr,
+            rx_ptr,
+            len,
+            guest_page,
+        }
+    }
+
     #[must_use]
     pub fn len(&self) -> usize {
         self.len
@@ -103,24 +130,79 @@ impl WxPair {
     pub fn rx_ptr(&self) -> *const u8 {
         self.rx_ptr
     }
+
+    /// Flushes instruction cache for the `RX` view after writing machine code into `RW`.
+    pub fn flush_icache(&self) {
+        #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+        // SAFETY: `rx_ptr..rx_ptr+len` is a valid mapped executable region owned by `self`.
+        unsafe {
+            unsafe extern "C" {
+                fn __clear_cache(beg: *mut core::ffi::c_void, end: *mut core::ffi::c_void);
+            }
+            let beg = self.rx_ptr.cast_mut().cast();
+            let end = self.rx_ptr.add(self.len).cast_mut().cast();
+            __clear_cache(beg, end);
+        }
+        #[cfg(not(all(target_os = "linux", target_arch = "aarch64")))]
+        core::sync::atomic::fence(core::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+impl Drop for WxPair {
+    fn drop(&mut self) {
+        #[cfg(target_os = "linux")]
+        linux::unmap_wx_pair(self.backing_fd, self.rw_ptr, self.rx_ptr, self.len);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = (self.backing_fd, self.rw_ptr, self.rx_ptr, self.len);
+        }
+    }
 }
 
 /// Guard handle for a dedicated alternate signal stack (`S30`).
 #[derive(Debug)]
 pub struct AltStackGuard {
-    base: usize,
-    size: usize,
+    alloc_base: *mut u8,
+    alloc_len: usize,
+    usable_base: usize,
+    usable_size: usize,
 }
 
 impl AltStackGuard {
+    #[cfg(target_os = "linux")]
+    pub(crate) fn from_raw(
+        alloc_base: *mut u8,
+        alloc_len: usize,
+        usable_base: usize,
+        usable_size: usize,
+    ) -> Self {
+        Self {
+            alloc_base,
+            alloc_len,
+            usable_base,
+            usable_size,
+        }
+    }
+
     #[must_use]
     pub const fn base(&self) -> usize {
-        self.base
+        self.usable_base
     }
 
     #[must_use]
     pub const fn size(&self) -> usize {
-        self.size
+        self.usable_size
+    }
+}
+
+impl Drop for AltStackGuard {
+    fn drop(&mut self) {
+        #[cfg(target_os = "linux")]
+        linux::teardown_alt_stack(self.alloc_base, self.alloc_len);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = (self.alloc_base, self.alloc_len);
+        }
     }
 }
 

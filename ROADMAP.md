@@ -24,7 +24,7 @@
 ---
 
 ## Phase 1 — Silicon Core (`sylix-hal`, `sylix-asm`, `sylix-flight`)
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally & on 3-OS CI on `2026-12-26`)
 - **Specs Covered:** `S01`, `S06`, `S09` (foundation), `S13`, `S27`, `S29`, `S30`
 - **Deliverables:**
   - `sylix-hal`: `PlatformHal` trait; Linux backend (`mmap` dual-mapped `W^X`, `mprotect` primary trap path, optional `userfaultfd` probe, `sigaltstack`, completion-driven reactor); Windows/macOS compile-verified trait backends.
@@ -39,6 +39,7 @@
 ---
 
 ## Phase 2 — Loader, CoW VFS & First Real Guest (`sylix-loader`, `sylix-vhw`, `sylix-os-linux`, `sylix-cli`)
+- **Status:** `READY TO START`
 - **Specs Covered:** `S08`, `S12` (clock/RNG), `S14` (watchdog/keychain), `S15` (allocator), `S19`, `S24`, `S25`, `S26` (process tree), `S28`, `S31`, `S32`
 - **Deliverables:**
   - `sylix-loader`: `ELF` and `Mach-O` parsers, strict interposition symbol chain (`preload → guest → thunk`), static + dynamic `TLSDESC` relocations, FairPlay encryption detector (returns exit code `40`).
