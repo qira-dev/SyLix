@@ -10,7 +10,7 @@
 - **Status:** `READY TO START`
 - **Specs Locked:** Structural foundation (`DAG` + `unsafe` quarantine + exit code & CLI contracts)
 - **Deliverables:**
-  - Root `Cargo.toml` (`resolver = "2"`, 14 workspace member crates, `MIT OR Apache-2.0`).
+  - Root `Cargo.toml` (`resolver = "2"`, 14 workspace member crates, `license = "PolyForm-Noncommercial-1.0.0"`).
   - Minimal clean-compiling crate skeletons obeying the strict DAG in `BLUEPRINT.md §5`.
   - `#![forbid(unsafe_code)]` enforced on `sylix-cli`, `sylix-vnet`, `sylix-flight`.
   - `sylix doctor` real host capability probe (ISA, page size, `KVM`/`WHPX`/`HVF`, `/dev/ntsync`, `userfaultfd`, `Vulkan ICD`/`llvmpipe`).

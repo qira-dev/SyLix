@@ -1,11 +1,12 @@
 # SyLix
 
 [![SyLix CI](https://github.com/qira-dev/SyLix/actions/workflows/ci.yml/badge.svg)](https://github.com/qira-dev/SyLix/actions/workflows/ci.yml)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](BLUEPRINT.md)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
+[![Commercial License](https://img.shields.io/badge/commercial-permission%20required-red.svg)](COMMERCIAL.md)
 
 **SyLix** is a pure headless, CLI-first **Multi-OS Micro-Execution Engine** written in **Pure Rust + inline/global Assembly (`core::arch::asm!`, `core::arch::global_asm!`)** — zero legacy C/C++ code, zero GUI, zero bundled external emulators.
 
-> **Current Status:** `Phase 0` — **Specification Complete & Frozen** (no Rust source code committed yet). Audited with `Decision_MCP` (`d1.3-ultra`): `27` batches, `2,700` questions, tamper-evident ledger verified (`chain_ok: true`, `head_seq: 66`).
+> **Current Status:** `Phase 0` — **Specification Complete & Frozen** (no Rust source code committed yet). Audited with `Decision_MCP` (`d1.3-ultra`): `28` batches, `2,710` questions, tamper-evident ledger verified.
 
 ## Scope
 - **3 Host OSes (`x86_64` & `aarch64`):** Linux, Windows, macOS
@@ -24,5 +25,11 @@
    - [`docs/04_VHW_VNET_GPU_SPEC.md`](docs/04_VHW_VNET_GPU_SPEC.md)
    - [`docs/05_CLI_TELEMETRY_AND_TESTS.md`](docs/05_CLI_TELEMETRY_AND_TESTS.md)
 
-## License
-Dual-licensed under `MIT OR Apache-2.0`.
+## Licensing
+- **Noncommercial / Personal Use (Free):** Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`https://polyformproject.org/licenses/noncommercial/1.0.0`). You are free to download, use personally, study, fork, branch, modify, and collaborate via PRs for noncommercial purposes.
+- **Commercial / Business Use:** **NOT permitted** under the noncommercial license. Requires a separate written commercial license — see **[`COMMERCIAL.md`](COMMERCIAL.md)**.
+
+## Contributing & Security
+- Contributions: read [`CONTRIBUTING.md`](CONTRIBUTING.md) (includes the contributor license grant for PRs).
+- Security reports: see [`SECURITY.md`](SECURITY.md).
+- Community expectations: see [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

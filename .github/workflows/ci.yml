@@ -31,6 +31,7 @@ jobs:
 
           files = [
               "AGENTS.md", "BLUEPRINT.md", "ROADMAP.md", "PLANNING.md", "README.md",
+              "LICENSE", "COMMERCIAL.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md",
               "docs/01_HAL_AND_ASM_SPEC.md", "docs/02_COMPUTE_VM_DBT_SPEC.md",
               "docs/03_LOADERS_AND_OS_SPEC.md", "docs/04_VHW_VNET_GPU_SPEC.md",
               "docs/05_CLI_TELEMETRY_AND_TESTS.md",

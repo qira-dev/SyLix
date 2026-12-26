@@ -58,7 +58,7 @@ When context compresses or a new AI account opens this repo, **NEVER guess**. Fo
 ## 3. Language, Clean-Room & Licensing Rules
 
 - **Core Implementation:** **Pure Rust** + Rust inline/global assembly (**`core::arch::asm!`**, **`core::arch::global_asm!`**).
-- **License:** `MIT OR Apache-2.0`.
+- **License:** `PolyForm Noncommercial License 1.0.0` (source-available; personal/noncommercial free, commercial use requires separate written license per `COMMERCIAL.md`). Never add `MIT OR Apache-2.0` as an `OR` alternative, or it defeats the noncommercial restriction.
 - **Clean-Room Rule:** Public specifications/documentation may be read to understand OS ABIs; **zero lines** of GPL/LGPL/proprietary/foreign C/C++ code may be copied, translated line-by-line, or linked.
 - **No Bloat:** Zero GUI, zero web dashboard, zero ORM/heavy DB, zero `TODO` stubs, zero fake outputs, zero placeholder numbers.
 
@@ -136,4 +136,4 @@ Any diff violating ANY item below MUST be rejected immediately:
 - Invoke `Decision_MCP` in chunks of `<= 100` questions across all 5 audit layers (zero artificial total cap).
 - **NEVER** read `Decision_MCP`'s `config.json`.
 - Record exact question counts, `ledger_seq_no`, `chain_ok`, model coverage, and any unaudited layers honestly in `PLANNING.md`.
-- **Verified Pre-Code Baseline (`2026-12-26`, owner-approved `AGENTS.md §4` sync):** `27` batches | `2,700` questions | `YES=2,460` `NO=51` `UNCERTAIN=189` | `model=d1.3-ultra` | `ledger_seq=40..66` | `chain_ok=true` (`66` rows, `0` issues).
+- **Verified Pre-Code Baseline (`2026-12-26`, owner-approved `AGENTS.md §4` & license sync):** `28` batches | `2,710` questions | `YES=2,470` `NO=51` `UNCERTAIN=189` | `model=d1.3-ultra` | `ledger_seq=40..71` | `chain_ok=true`.

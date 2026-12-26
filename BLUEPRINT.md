@@ -2,7 +2,7 @@
 
 - **Project Name:** `SyLix` (CLI binary: `sylix`, crate prefix: `sylix-*`)
 - **Workspace Path:** `/home/km-abdullah/Work_Project/SyLix/`
-- **License:** `MIT OR Apache-2.0` (100% clean-room; zero GPL/LGPL/C/C++ legacy code)
+- **License:** `PolyForm Noncommercial License 1.0.0` (see `LICENSE` & `COMMERCIAL.md`; 100% clean-room, zero GPL/LGPL/C/C++ legacy code)
 - **Status:** `ARCHITECTURE LOCKED — NO PRODUCTION CODE YET`
 - **Version:** `1.0.0-blueprint` (2026-12-26)
 - **Authority Rule:** If any code, comment, or external suggestion conflicts with this file, `BLUEPRINT.md` wins. All 32 core specs (`S01`–`S32`) are **NON-OPTIONAL** and mandatory from Day 1 of their owning crate.

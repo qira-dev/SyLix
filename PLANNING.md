@@ -110,7 +110,7 @@ PROJECT: SyLix (/home/km-abdullah/Work_Project/SyLix/)
 ACTIVE_PHASE: 0 (LOCKED — AWAITING OWNER GO-AHEAD AFTER AUDIT RECONCILIATION)
 COMPLETED_PHASES: none
 VERIFIED_SPECS: 0/32 (implementation pending; 32/32 audited in specs)
-DECISION_MCP_AUDIT: 27 batches | 2,700 questions | YES=2,460 NO=51 UNCERTAIN=189 | model=d1.3-ultra | ledger_seq=40..66 | chain_ok=true (66 rows, 0 issues) | ALL DOCS + AGENTS.md SYNCED (panic=unwind, overflow-checks=true, pure-Rust S12 codec, 9+5=14 unsafe table, shaderc/glslang ban, FlightSlot align(64), SVE/SME/DEX/dyld closures)
+DECISION_MCP_AUDIT: 28 batches | 2,710 questions | YES=2,470 NO=51 UNCERTAIN=189 | model=d1.3-ultra | ledger_seq=40..71 | chain_ok=true | PUBLIC REPO + PolyForm Noncommercial 1.0.0 + COMMERCIAL/CONTRIBUTING/SECURITY/CoC + CI GREEN
 AUDIT_DIR: Audit/ (kept untracked locally)
 NEXT_EXACT_ACTION: Specs complete & frozen (coding explicitly held by owner). On owner command, start Phase 0 (root Cargo.toml + 14-crate DAG skeletons + real `sylix doctor` host probe).
 BLOCKERS: none
