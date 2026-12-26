@@ -98,7 +98,7 @@
 ---
 
 ## Phase 6 — Headless GPU, Network, HID & Audio (`sylix-gpu-vk`, `sylix-vnet`, `sylix-vhw`)
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally & pushed to 3-OS CI on `2026-12-26`)
 - **Specs Covered:** `S04`, `S05`, `S11`, `S12` (audio/codec), `S26` (`llvmpipe`)
 - **Deliverables:**
   - `sylix-gpu-vk`: Unified `SPIR-V → Vulkan` command stream, zero-copy `DMA-BUF`/linear ring headless frame capture, persistent on-disk `SPIR-V` cache, automatic `llvmpipe` fallback.
@@ -113,6 +113,7 @@
 ---
 
 ## Phase 7 — 3-Host × 5-Target Parallel Stress Audit & Release Packaging
+- **Status:** `READY TO START`
 - **Specs Covered:** Full `S01`–`S32` integration & regression lock
 - **Deliverables:**
   - Parallel `5-instance` isolation stress test (1 instance intentionally segfaults/loops; other 4 complete unaffected).

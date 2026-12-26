@@ -5,6 +5,7 @@ pub mod alloc32;
 pub mod blake3;
 pub mod clock_rng;
 pub mod cow;
+pub mod hid_audio;
 pub mod locks;
 pub mod page_table;
 pub mod vfs;
@@ -14,6 +15,7 @@ pub use clock_rng::{
     ChaCha20Rng, DEFAULT_LOCALE, DEFAULT_TZ, FuelWatchdog, VirtualClock, VirtualKeychain,
 };
 pub use cow::{SnapshotManifest, SnapshotStore};
+pub use hid_audio::{A11yBackend, A11yNode, HidEvent, HidQueue, NullAudioSink};
 pub use locks::{FileLockTable, LockError, LockKind};
 pub use page_table::{PagePerm, SubPageTable};
 pub use sylix_flight::EventKind;
