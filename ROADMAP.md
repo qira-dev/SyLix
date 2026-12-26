@@ -85,7 +85,7 @@
 ---
 
 ## Phase 5 — Windows & Android Personalities (`sylix-os-windows`, `sylix-os-android`)
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally & pushed to 3-OS CI on `2026-12-26`)
 - **Specs Covered:** `S08` (`16 KB` `.so`), `S15` (`Compat32`), `S22`, `S28` (Windows share/mandatory), `S31` (`NTSTATUS`)
 - **Deliverables:**
   - `sylix-os-windows`: `PE`/`COFF` loader, `Win32`/`NT` syscall bridge, `NTSTATUS` mapping, `Compat32` struct marshaling, Native `WaitForAll` sync engine (`/dev/ntsync` fast-path on Linux `6.14+` + exact in-process arbiter fallback).
@@ -98,6 +98,7 @@
 ---
 
 ## Phase 6 — Headless GPU, Network, HID & Audio (`sylix-gpu-vk`, `sylix-vnet`, `sylix-vhw`)
+- **Status:** `READY TO START`
 - **Specs Covered:** `S04`, `S05`, `S11`, `S12` (audio/codec), `S26` (`llvmpipe`)
 - **Deliverables:**
   - `sylix-gpu-vk`: Unified `SPIR-V → Vulkan` command stream, zero-copy `DMA-BUF`/linear ring headless frame capture, persistent on-disk `SPIR-V` cache, automatic `llvmpipe` fallback.
