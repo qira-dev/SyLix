@@ -1,0 +1,136 @@
+name: SyLix CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec-guard:
+    name: Spec & Invariant Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify docs, S01-S32 traceability, zero stale phrases, and Audit/ exclusion
+        run: |
+          python3 - << 'EOF'
+          import os, re, sys
+
+          if os.path.exists("Audit"):
+              sys.exit("ERROR: Audit/ must never be committed to git!")
+
+          files = [
+              "AGENTS.md", "BLUEPRINT.md", "ROADMAP.md", "PLANNING.md", "README.md",
+              "docs/01_HAL_AND_ASM_SPEC.md", "docs/02_COMPUTE_VM_DBT_SPEC.md",
+              "docs/03_LOADERS_AND_OS_SPEC.md", "docs/04_VHW_VNET_GPU_SPEC.md",
+              "docs/05_CLI_TELEMETRY_AND_TESTS.md",
+          ]
+          missing = [f for f in files if not os.path.exists(f)]
+          if missing:
+              sys.exit(f"ERROR: Missing required files: {missing}")
+
+          texts = {f: open(f, encoding="utf-8").read() for f in files}
+          issues = []
+
+          for f, t in texts.items():
+              for m in re.findall(r'\[[^\]]+\]\(([^)]+)\)', t):
+                  if m.startswith(("http://", "https://", "#")):
+                      continue
+                  target = m.split("#")[0]
+                  base = os.path.dirname(f) or "."
+                  if target and not os.path.exists(os.path.normpath(os.path.join(base, target))):
+                      issues.append(f"BROKEN_LINK in {f}: {m}")
+
+              for pat, label in [
+                  (r"Twelve Zero-Tolerance", "stale 'Twelve Zero-Tolerance'"),
+                  (r"host-offload", "stale 'host-offload'"),
+                  (r"Pending explicit owner approval", "stale pending approval"),
+                  (r"\bTBD\b|\bFIXME\b", "placeholder TBD/FIXME"),
+              ]:
+                  if re.search(pat, t):
+                      issues.append(f"STALE_PHRASE in {f}: {label}")
+
+          docs_all = "\n".join(texts[f] for f in files if f.startswith("docs/"))
+          for i in range(1, 33):
+              sid = f"S{i:02d}"
+              if sid not in texts["BLUEPRINT.md"] or sid not in texts["PLANNING.md"] or sid not in docs_all:
+                  issues.append(f"MISSING_SPEC {sid}")
+
+          if issues:
+              for it in issues:
+                  print("::error::" + it)
+              sys.exit(1)
+          print("SPEC GUARD PASSED: all docs, links, S01-S32, and Audit/ rules clean.")
+          EOF
+
+      - name: Detect Rust workspace presence
+        id: check_cargo
+        run: |
+          if [ -f "Cargo.toml" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No Cargo.toml yet (spec-only phase) — Rust matrix gates will auto-activate in Phase 0."
+          fi
+    outputs:
+      cargo_exists: ${{ steps.check_cargo.outputs.exists }}
+
+  rust-gates:
+    name: Rust Gates (${{ matrix.os }})
+    needs: spec-guard
+    if: needs.spec-guard.outputs.cargo_exists == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests (--locked)
+        run: cargo test --workspace --locked
+
+      - name: Check duplicate crates
+        run: cargo tree --workspace --duplicates
+
+      - name: Enforce Zero-External-Binary & no C build-deps / *-sys (except ash)
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TREE="$(cargo tree --workspace --edges build --prefix none || true)"
+          if echo "$BUILD_TREE" | grep -E '^(cc|cmake|pkg-config|bindgen|nasm-rs) v'; then
+            echo "::error::Forbidden C/ASM build-dependency detected!"
+            exit 1
+          fi
+          ALL_TREE="$(cargo tree --workspace --prefix none)"
+          SYS_BAD="$(echo "$ALL_TREE" | grep -E '^[a-zA-Z0-9_-]+-sys v' || true)"
+          if [ -n "$SYS_BAD" ]; then
+            echo "::error::Forbidden *-sys crate detected: $SYS_BAD"
+            exit 1
+          fi
+          if echo "$ALL_TREE" | grep -E '^(ffmpeg|gstreamer|opus-sys|shaderc|glslang|openssl-sys) '; then
+            echo "::error::Forbidden media/shader/C wrapper crate detected!"
+            exit 1
+          fi
+          echo "SUPPLY-CHAIN GUARD PASSED."

@@ -1,0 +1,25 @@
+# Local Decision_MCP audit artifacts (never commit)
+/Audit/
+
+# Rust build outputs
+/target/
+**/*.rs.bk
+
+# SyLix runtime outputs, snapshots & captures
+*.pcap
+*.pcapng
+*.snap
+*.dmp
+crash_*.json
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
