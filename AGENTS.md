@@ -128,7 +128,8 @@ Any diff violating ANY item below MUST be rejected immediately:
   2. Recording owner approval.
   3. Re-running `Decision_MCP` audit on the changed surface if architectural.
 - **No Self-Overwrite / Rule Weakening:** No agent may edit, weaken, delete, or bypass any rule in `AGENTS.md` without direct, explicit owner approval naming the exact section in the current turn. Keep any local `Audit/` directory untracked and intact.
-- **No Unapproved Side Effects:** Never force-push, delete user data, push to `master`/`main`, create release tags, or expose secrets.
+- **Mandatory Per-Phase/Batch Commit, Push & Green CI Rule (Owner-Authorized):** After completing EVERY phase or batch, the agent MUST (1) pass all local verification gates above, (2) commit and push to `main` (never commit `/Audit/`), and (3) wait for and verify GitHub Actions CI is **100% GREEN (`success`)** across all matrix OSes (`ubuntu-latest`, `windows-latest`, `macos-latest`) **before** reporting the phase/batch complete to the owner.
+- **No Unapproved Side Effects:** Never force-push, delete user data, create release tags, or expose secrets.
 
 ---
 

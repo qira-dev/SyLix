@@ -1,0 +1,19 @@
+[package]
+name = "sylix-os-darwin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 3 shared Darwin (macOS & unsigned iOS) guest OS personality contracts for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-asm.workspace = true
+sylix-vhw.workspace = true
+sylix-vnet.workspace = true
+sylix-gpu-vk.workspace = true
+sylix-vm.workspace = true
+sylix-dbt.workspace = true
+sylix-loader.workspace = true
+sylix-flight.workspace = true

@@ -1,0 +1,12 @@
+[package]
+name = "sylix-vnet"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 4 rootless pure-Rust user-space network stack contracts for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-flight.workspace = true

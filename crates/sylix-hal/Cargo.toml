@@ -1,0 +1,10 @@
+[package]
+name = "sylix-hal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 0 PlatformHAL host abstraction, W^X contract, and live host capability probe for SyLix"
+
+[dependencies]

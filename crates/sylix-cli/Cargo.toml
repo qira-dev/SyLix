@@ -1,0 +1,27 @@
+[package]
+name = "sylix-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 6 headless CLI, scheduler, and AI JSON telemetry interface for SyLix"
+
+[[bin]]
+name = "sylix"
+path = "src/main.rs"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-flight.workspace = true
+sylix-asm.workspace = true
+sylix-vhw.workspace = true
+sylix-vnet.workspace = true
+sylix-gpu-vk.workspace = true
+sylix-vm.workspace = true
+sylix-dbt.workspace = true
+sylix-loader.workspace = true
+sylix-os-linux.workspace = true
+sylix-os-windows.workspace = true
+sylix-os-android.workspace = true
+sylix-os-darwin.workspace = true

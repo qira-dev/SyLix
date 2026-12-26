@@ -7,7 +7,7 @@
 ---
 
 ## Phase 0 — Workspace Bootstrap & Contract Lock
-- **Status:** `READY TO START`
+- **Status:** `COMPLETED` (verified locally on `2026-12-26`)
 - **Specs Locked:** Structural foundation (`DAG` + `unsafe` quarantine + exit code & CLI contracts)
 - **Deliverables:**
   - Root `Cargo.toml` (`resolver = "2"`, 14 workspace member crates, `license = "PolyForm-Noncommercial-1.0.0"`).
@@ -24,6 +24,7 @@
 ---
 
 ## Phase 1 — Silicon Core (`sylix-hal`, `sylix-asm`, `sylix-flight`)
+- **Status:** `READY TO START`
 - **Specs Covered:** `S01`, `S06`, `S09` (foundation), `S13`, `S27`, `S29`, `S30`
 - **Deliverables:**
   - `sylix-hal`: `PlatformHal` trait; Linux backend (`mmap` dual-mapped `W^X`, `mprotect` primary trap path, optional `userfaultfd` probe, `sigaltstack`, completion-driven reactor); Windows/macOS compile-verified trait backends.

@@ -1,0 +1,14 @@
+[package]
+name = "sylix-loader"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 2 binary format loader (ELF, PE/COFF, Mach-O, APK/AAB/IPA), TLSDESC, PAC, and FairPlay gate for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-asm.workspace = true
+sylix-vhw.workspace = true
+sylix-flight.workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "sylix-dbt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 1 cross-ISA dynamic binary translator contracts and GuestCpuState layout for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-asm.workspace = true
+sylix-flight.workspace = true

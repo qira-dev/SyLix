@@ -1,0 +1,12 @@
+[package]
+name = "sylix-gpu-vk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 4 unified SPIR-V to Vulkan headless pipeline and llvmpipe fallback contracts for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-flight.workspace = true

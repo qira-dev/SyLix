@@ -1,0 +1,13 @@
+[package]
+name = "sylix-vm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 1 same-ISA hardware hypervisor engine (KVM/WHPX/HVF) contracts for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-asm.workspace = true
+sylix-flight.workspace = true

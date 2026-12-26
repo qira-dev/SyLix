@@ -1,0 +1,10 @@
+[package]
+name = "sylix-flight"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 1 lock-free crash flight recorder ring buffer and telemetry types for SyLix"
+
+[dependencies]

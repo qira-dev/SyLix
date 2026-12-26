@@ -1,0 +1,12 @@
+[package]
+name = "sylix-vhw"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Layer 5 virtual hardware, VFS, CoW snapshots, file locks, clock, HID, and keychain contracts for SyLix"
+
+[dependencies]
+sylix-hal.workspace = true
+sylix-flight.workspace = true

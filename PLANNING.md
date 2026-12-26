@@ -1,7 +1,7 @@
 # SyLix — Planning, Anti-Drift Protocol & S01–S32 Traceability Matrix
 
 - **Workspace:** `/home/km-abdullah/Work_Project/SyLix/`
-- **Current Phase:** `PHASE 0 — READY TO START` (Documentation locked; **NO production code written yet**)
+- **Current Phase:** `PHASE 1 — READY TO START` (`Phase 0` completed & verified; `Cargo.toml`, 14-crate DAG, and live `sylix doctor` implemented)
 - **Purpose:** Guarantees **zero drift and zero contradiction** across context compression, long sessions, or handoffs to any other AI agent.
 
 ---
@@ -26,8 +26,8 @@ Before editing or creating ANY file inside `/home/km-abdullah/Work_Project/SyLix
 
 | Phase | Title | Status | Gate Verified? |
 | :--- | :--- | :--- | :--- |
-| `0` | Workspace Bootstrap & Contract Lock | `READY TO START` | `NO` |
-| `1` | Silicon Core (`hal`, `asm`, `flight`) | `LOCKED` | `NO` |
+| `0` | Workspace Bootstrap & Contract Lock | `COMPLETED` | `YES` |
+| `1` | Silicon Core (`hal`, `asm`, `flight`) | `READY TO START` | `NO` |
 | `2` | Loader, CoW VFS & First Real Guest | `LOCKED` | `NO` |
 | `3` | Tiered Compute & Cross-ISA DBT | `LOCKED` | `NO` |
 | `4` | Darwin Personality (`macOS` + unsigned `iOS`) | `LOCKED` | `NO` |
@@ -107,11 +107,11 @@ Any AI agent or developer MUST reject code that violates any rule below:
 ## 6. Session Handoff Snapshot (Update at End of Every Phase)
 ```text
 PROJECT: SyLix (/home/km-abdullah/Work_Project/SyLix/)
-ACTIVE_PHASE: 0 (LOCKED — AWAITING OWNER GO-AHEAD AFTER AUDIT RECONCILIATION)
-COMPLETED_PHASES: none
-VERIFIED_SPECS: 0/32 (implementation pending; 32/32 audited in specs)
+ACTIVE_PHASE: 1 (READY TO START — Phase 0 gates 100% passed)
+COMPLETED_PHASES: 0
+VERIFIED_SPECS: 0/32 (Phase 0 structural foundation & live host probe done; S01–S32 implementation starts in Phase 1)
 DECISION_MCP_AUDIT: 28 batches | 2,710 questions | YES=2,470 NO=51 UNCERTAIN=189 | model=d1.3-ultra | ledger_seq=40..71 | chain_ok=true | PUBLIC REPO + PolyForm Noncommercial 1.0.0 + COMMERCIAL/CONTRIBUTING/SECURITY/CoC + CI GREEN
 AUDIT_DIR: Audit/ (kept untracked locally)
-NEXT_EXACT_ACTION: Specs complete & frozen (coding explicitly held by owner). On owner command, start Phase 0 (root Cargo.toml + 14-crate DAG skeletons + real `sylix doctor` host probe).
+NEXT_EXACT_ACTION: Start Phase 1 (sylix-hal W^X dual-map + mprotect trap + sigaltstack + CompletionReactor, sylix-asm global_asm! trampolines, sylix-flight lock-free ring buffer).
 BLOCKERS: none
 ```
