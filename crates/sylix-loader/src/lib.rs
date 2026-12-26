@@ -160,17 +160,20 @@ pub fn detect_format(bytes: &[u8]) -> BinaryFormat {
 }
 
 fn read_u16_le(bytes: &[u8], off: usize) -> Result<u16, LoaderError> {
-    let s = bytes.get(off..off + 2).ok_or(LoaderError::Truncated)?;
+    let end = off.checked_add(2).ok_or(LoaderError::Truncated)?;
+    let s = bytes.get(off..end).ok_or(LoaderError::Truncated)?;
     Ok(u16::from_le_bytes([s[0], s[1]]))
 }
 
 fn read_u32_le(bytes: &[u8], off: usize) -> Result<u32, LoaderError> {
-    let s = bytes.get(off..off + 4).ok_or(LoaderError::Truncated)?;
+    let end = off.checked_add(4).ok_or(LoaderError::Truncated)?;
+    let s = bytes.get(off..end).ok_or(LoaderError::Truncated)?;
     Ok(u32::from_le_bytes([s[0], s[1], s[2], s[3]]))
 }
 
 fn read_u64_le(bytes: &[u8], off: usize) -> Result<u64, LoaderError> {
-    let s = bytes.get(off..off + 8).ok_or(LoaderError::Truncated)?;
+    let end = off.checked_add(8).ok_or(LoaderError::Truncated)?;
+    let s = bytes.get(off..end).ok_or(LoaderError::Truncated)?;
     Ok(u64::from_le_bytes([
         s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7],
     ]))

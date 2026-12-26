@@ -72,7 +72,9 @@ impl ZipArchiveGuard {
         compressed_bytes: u64,
         uncompressed_bytes: u64,
     ) -> Result<(), ZipGuardError> {
-        if path.starts_with('/')
+        if path.is_empty()
+            || path.contains('\0')
+            || path.starts_with('/')
             || path.starts_with('\\')
             || path.split(['/', '\\']).any(|seg| seg == "..")
         {
