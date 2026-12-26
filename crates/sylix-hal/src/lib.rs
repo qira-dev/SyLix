@@ -3,6 +3,8 @@
 
 pub mod probe;
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub mod kvm;
 #[cfg(target_os = "linux")]
 pub mod linux;
 #[cfg(not(target_os = "linux"))]
